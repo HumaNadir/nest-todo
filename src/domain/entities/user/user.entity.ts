@@ -1,16 +1,19 @@
+import { Entity, PrimaryGeneratedColumn, Column } from 'typeorm';
 
-export interface IUser {
-    email:string,
-    password:string,
-    name: string,
+@Entity('users')
+export class User {
+  @PrimaryGeneratedColumn()
+    id!: number;
+
+  @Column({ unique: true })
+    email!: string;
+
+  @Column()
+    password!: string;
+
+  @Column({ default: new Date() })
+    createdAt!: Date;
 }
 
-export class User implements IUser{
-   
-    // create --> static factory methods 
-    // update
-
-    
-}
 
 
