@@ -1,4 +1,5 @@
-import { Entity, PrimaryGeneratedColumn, Column } from 'typeorm';
+import { Entity, PrimaryGeneratedColumn, Column, OneToMany } from 'typeorm';
+import { Todo } from '../todo/todo.entity';
 
 @Entity('users')
 export class User {
@@ -13,6 +14,11 @@ export class User {
 
   @Column({ default: new Date() })
     createdAt!: Date;
+
+
+    @OneToMany(() => Todo, (todo) => todo.user)
+  todos!: Todo[];
+
 }
 
 

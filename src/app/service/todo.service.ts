@@ -11,28 +11,40 @@ export class TodoService {
     private readonly todoRepo: Repository<Todo>,
   ) {}
 
-  async create(createDto: CreateTodoDto): Promise<Todo> {
-    const todo = this.todoRepo.create(createDto);
+  async create(userId: number, createDto: CreateTodoDto): Promise<Todo> {
+    const todo = this.todoRepo.create({
+      ...createDto,
+      user: { id: userId } as any, // link todo to user
+    });
     return await this.todoRepo.save(todo);
   }
 
-  async findAll(): Promise<Todo[]> {
-    return await this.todoRepo.find();
+  async findAll(userId: number): Promise<Todo[]> {
+    return await this.todoRepo.find({
+      where: { user: { id: userId } },
+      relations: ['user'], // include user data if needed
+    });
   }
 
-  async findOne(id: number): Promise<Todo> {
-    const todo = await this.todoRepo.findOne({ where: { id } });
+  async findOne(userId: number, id: number): Promise<Todo> {
+    const todo = await this.todoRepo.findOne({
+      where: { id, user: { id: userId } },
+    });
     if (!todo) throw new NotFoundException('Todo not found');
     return todo;
   }
 
-  async update(id: number, updateDto: UpdateTodoDto): Promise<Todo> {
-    await this.todoRepo.update(id, updateDto);
-    return this.findOne(id);
+  async update(userId: number, id: number, dto: UpdateTodoDto): Promise<Todo> {
+    const todo = await this.todoRepo.findOne({
+      where: { id, user: { id: userId } },
+    });
+    if (!todo) throw new NotFoundException('Todo not found');
+    Object.assign(todo, dto);
+    return await this.todoRepo.save(todo);
   }
 
-  async remove(id: number): Promise<void> {
-    const result = await this.todoRepo.delete(id);
-    if (result.affected === 0) throw new NotFoundException('Todo not found');
+  async remove(userId: number, id: number): Promise<void> {
+    const todo = await this.findOne(userId, id);
+    await this.todoRepo.remove(todo);
   }
 }
